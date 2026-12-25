@@ -1,0 +1,10 @@
+.box-agent-scratch/
+.box-agent/
+output/
+*.log
+**/icon.o
+**/scarlet_out.exe
+
+# 成品不入库，只放 Releases；仓库仅跟踪「点击显示-蝙蝠版/源码/」
+点击显示-蝙蝠版/*
+!点击显示-蝙蝠版/源码/

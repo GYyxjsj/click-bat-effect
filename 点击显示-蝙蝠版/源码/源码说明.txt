@@ -1,0 +1,35 @@
+点击显示-蝙蝠版 · 原生 C 版源码说明
+================================
+
+运行成品只需上一级目录里的「点击显示-蝙蝠版.exe」一个文件即可（图标已内嵌；上级 assets\icon.ico 只是让托盘使用更高清的外部图标，删掉也能跑）。
+本目录是可编译的完整源码，用来替换 Electron/网页套壳版本。
+
+文件：
+- native.h   公共类型与函数声明（ARGB、预乘像素混合 px_over/px_add、精灵结构等）
+- gfx.c      Surf 表面、GDI+ 上下文、仿射双线性精灵 blit、加法层合成
+- sprites.c  启动时预渲染全部精灵（GDI+ 矢量 → 预乘 RGBA 位图）：
+             法阵（12 符文、光环、4 套随机符文顺序变体）、小蝙蝠、红雾巨蝠、
+             冈格尼尔、玫瑰瓣、弹幕、星火；以及自写的柔和径向渐变写入器
+- fx.c       特效实体数组、物理/触发/边界计算、每帧渲染管线
+- main.c     WinMain、单实例、DPI 感知、托盘菜单、HKCU 开机自启、
+             WH_MOUSE_LL 鼠标钩子、动态包围盒 WS_EX_LAYERED 透明窗口 +
+             UpdateLayeredWindow、空闲释放缓冲与工作集回收、自测模式
+- icon.rc    把 assets\icon.ico 内嵌进 exe
+- build.ps1  一键编译脚本
+
+编译（PowerShell 7）：
+    pwsh -File .\build.ps1
+默认使用 D:\Program_Files\mingw64\bin\gcc.exe（找不到则用 PATH 中的 gcc），
+无需额外库，只链接 Windows 自带的 gdiplus / gdi32 / user32 / shell32 等。
+
+等价的单条命令（在源码目录执行，先输出 ASCII 文件名再改名，避免 MinGW gcc 写中文输出名乱码）：
+    windres icon.rc -O coff -o icon.o
+    gcc -O3 -finput-charset=UTF-8 -fexec-charset=UTF-8 -s -static -mwindows -o scarlet_out.exe gfx.c sprites.c fx.c main.c icon.o -lgdiplus -lgdi32 -luser32 -lshell32 -ladvapi32 -lole32 -lwinmm
+    Move-Item .\scarlet_out.exe ..\点击显示-蝙蝠版.exe -Force
+
+架构要点：
+- 单进程、单 exe：鼠标钩子、托盘、渲染都在同一个线程/进程里，没有 Electron、Chromium、pak、V8。
+- 启动时一次性预渲染精灵，运行期只做贴图 + 极少量 GDI+ 矢量描边（扩散环、蓄力环、瞄准线）。
+- 动态包围盒：只为当前特效矩形创建分层窗口位图，特效结束隐藏窗口并释放缓冲。
+- 工作集回收：启动完成后、每次特效结束调用 SetProcessWorkingSetSize 把空闲页换出；
+  60fps 定时器（timeBeginPeriod(1)）只在播放期间开启。
