@@ -46,7 +46,9 @@ Release 提供单 exe（`点击显示-蝙蝠版.exe`）以及完整成品压缩�
 ├─ icon.rc               图标资源
 ├─ assets/icon.ico       编译用图标源文件
 ├─ build.ps1             一键编译脚本
-└─ 源码说明.txt
+├─ selftest.ps1          独立编译并运行自动化自测
+├─ 源码说明.txt
+└─ 自测说明.md
 docs/preview/            README 效果预览图
 ```
 
@@ -59,6 +61,16 @@ pwsh -File .\build.ps1
 ```
 
 依赖 MinGW-w64（`gcc` / `windres`），只链接 Windows 自带的 `gdiplus`、`gdi32`、`user32`、`shell32` 等系统库。
+
+## 自测
+
+内置的 `SCARLET_SELFTEST` 会依次执行左键、右键、中键蓄力瞄准/发射和再次左键六个截图阶段。可用脚本独立编译测试版并自动核对退出码、日志和截图：
+
+```powershell
+pwsh -File .\selftest.ps1
+```
+
+脚本不会覆盖正式成品；完整阶段和参数见 [自测说明](点击显示-蝙蝠版/源码/自测说明.md)。
 
 ## 开源协议
 
